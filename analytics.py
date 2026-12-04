@@ -53,8 +53,29 @@ def highest_spending_category():
     return category_totals.idxmax()
 
 
-if __name__ == "__main__":
+def monthly_expenses():
+    df = get_expenses()
 
+    if df.empty:
+        return pd.Series(dtype=float)
+
+    df["date"] = pd.to_datetime(df["date"])
+
+    df["month"] = df["date"].dt.strftime("%Y-%m")
+
+    return df.groupby("month")["amount"].sum()
+
+
+def highest_spending_month():
+    monthly = monthly_expenses()
+
+    if monthly.empty:
+        return None
+
+    return monthly.idxmax()
+
+
+if __name__ == "__main__":
     print("\n===== EXPENSE ANALYTICS =====")
 
     print("Total Expenses:", total_expenses())
@@ -66,3 +87,9 @@ if __name__ == "__main__":
 
     print("\nHighest Spending Category:",
           highest_spending_category())
+
+    print("\nMonthly Expenses:")
+    print(monthly_expenses())
+
+    print("\nHighest Spending Month:")
+    print(highest_spending_month())
